@@ -31,8 +31,9 @@ def encrypt(text,s):
      return result
 
  #check the above function
-text = input("Enter Input :" )
-s = 4
-print ("Text  : " + text)
-print ("Shift : " + str(s))
-print ("Cipher: " + encrypt(text,s)) 
+if __name__ == "__main__":
+     text = input("Enter Input :" )
+     s = 4
+     print ("Text  : " + text)
+     print ("Shift : " + str(s))
+     print ("Cipher: " + encrypt(text,s)) 
