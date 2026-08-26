@@ -21,10 +21,11 @@ class TicTacToe:
 
     def _lines(self):
         """Yield all rows, columns, and diagonals on the board."""
+        n = len(self.board)
         yield from self.board
         yield from zip(*self.board)
-        yield [self.board[index][index] for index in range(3)]
-        yield [self.board[index][2 - index] for index in range(3)]
+        yield [self.board[index][index] for index in range(n)]
+        yield [self.board[index][n - 1 - index] for index in range(n)]
 
     def is_player_win(self, player):
         return any(all(item == player for item in line) for line in self._lines())

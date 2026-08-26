@@ -1,6 +1,6 @@
 """Play a simple hangman game."""
 
-from utils.prompts import prompt_int, prompt_yes_no
+from utils.prompts import prompt_int, prompt_letter, prompt_yes_no
 from utils.wordgames import is_solved, mask_word, random_word
 
 
@@ -62,7 +62,7 @@ def play_round(level: int) -> bool:
     print(list(mask_word(word, guessed, placeholder=" ")))
 
     while lives:
-        guess = input("Enter a letter: ")
+        guess = prompt_letter("Enter a letter: ")
         if guess not in word:
             lives -= 1
 

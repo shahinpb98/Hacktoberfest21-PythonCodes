@@ -1,4 +1,10 @@
-from utils.prompts import prompt_choice, prompt_float, prompt_int, prompt_yes_no
+from utils.prompts import (
+    prompt_choice,
+    prompt_float,
+    prompt_int,
+    prompt_letter,
+    prompt_yes_no,
+)
 
 
 def test_numeric_prompts_reprompt():
@@ -14,3 +20,8 @@ def test_choice_and_yes_no_prompts():
     assert prompt_choice("choice: ", ("h", "s"), input_fn=lambda _: next(choices)) == "h"
     assert prompt_yes_no("again: ", input_fn=lambda _: "YeS") is True
     assert prompt_yes_no("again: ", input_fn=lambda _: "n") is False
+
+
+def test_letter_prompt_rejects_invalid_input():
+    values = iter(["", "ab", "7", "A"])
+    assert prompt_letter("letter: ", input_fn=lambda _: next(values)) == "a"

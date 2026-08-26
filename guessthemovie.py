@@ -1,3 +1,4 @@
+from utils.prompts import prompt_letter
 from utils.wordgames import is_solved, mask_word, random_word
 # library that we use in order to choose
 # on random words from a list of words
@@ -41,7 +42,7 @@ while turns > 0:
      
     # if user has input the wrong alphabet then
     # it will ask user to enter another alphabet
-    guess = input("guess a character:")
+    guess = prompt_letter("guess a character:")
      
     # every input character will be stored in guesses
     guesses += guess

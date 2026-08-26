@@ -1,8 +1,7 @@
 # Import libraries
  
 import datetime     # for timestamp
-from flask import Flask, jsonify
-from flask import request
+from flask import Flask, jsonify, request
 import requests
 from uuid import uuid4
 from urllib.parse import urlparse

@@ -1,11 +1,16 @@
 """Run a simple interactive calculator."""
 
-from utils.arithmetic import OPERATIONS, format_operation
+from utils.arithmetic import format_operation
 from utils.prompts import prompt_choice, prompt_float, prompt_yes_no
 
 
-CHOICES = ("1", "2", "3", "4")
-CHOICE_TO_OPERATION = dict(zip(CHOICES, OPERATIONS))
+CHOICE_TO_OPERATION = {
+    "1": "add",
+    "2": "subtract",
+    "3": "multiply",
+    "4": "divide",
+}
+CHOICES = tuple(CHOICE_TO_OPERATION)
 
 print("Select operation.")
 print("1.Add")

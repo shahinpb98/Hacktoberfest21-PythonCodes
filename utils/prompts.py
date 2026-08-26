@@ -1,5 +1,7 @@
 """Reusable validated-input prompts for the example programs."""
 
+from __future__ import annotations
+
 from collections.abc import Callable, Sequence
 from typing import TypeVar
 
@@ -75,4 +77,17 @@ def prompt_yes_no(
             return True
         if response in ("n", "no"):
             return False
+        print(DEFAULT_ERROR_MESSAGE)
+
+
+def prompt_letter(
+    prompt: str,
+    *,
+    input_fn: Callable[[str], str] = input,
+) -> str:
+    """Prompt until exactly one ASCII alphabetic character is entered."""
+    while True:
+        response = input_fn(prompt).strip().lower()
+        if len(response) == 1 and response.isascii() and response.isalpha():
+            return response
         print(DEFAULT_ERROR_MESSAGE)

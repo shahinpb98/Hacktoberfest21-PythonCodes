@@ -92,23 +92,16 @@ def hit(deck,hand):
 def hit_or_stand(deck,hand):
     global playing
 
-    while True:
-        x = prompt_choice(
-            "Would you like to Hit or Stand? Enter h or s: ", ("h", "s")
-        )
-        print("\n")
+    x = prompt_choice(
+        "Would you like to Hit or Stand? Enter h or s: ", ("h", "s")
+    )
+    print("\n")
 
-        if x == 'h':
-            hit(deck,hand)  # hit() function defined above
-
-        elif x == 's':
-            print("Player stands. Dealer is playing.")
-            playing = False
-
-        else:
-            print("Sorry, please try again.")
-            continue
-        break
+    if x == 'h':
+        hit(deck,hand)  # hit() function defined above
+    else:
+        print("Player stands. Dealer is playing.")
+        playing = False
 
 
 def show_some(player,dealer):
