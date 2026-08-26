@@ -47,8 +47,9 @@ def verify(M, K):
         print(f"\nHence,\nMessage {msgR} Is Corrupted")
 
 
-msg = input("Enter Message :: ").replace(" ", "")
-key = int(input("Enter The Key :: "))
-sha = hashlib.sha256(msg.encode()).hexdigest()
-send = encrypt(msg + "xx" + sha, key)
-verify(send, key)
+if __name__ == "__main__":
+    msg = input("Enter Message :: ").replace(" ", "")
+    key = int(input("Enter The Key :: "))
+    sha = hashlib.sha256(msg.encode()).hexdigest()
+    send = encrypt(msg + "xx" + sha, key)
+    verify(send, key)

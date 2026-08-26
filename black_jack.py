@@ -152,70 +152,72 @@ def push(player,dealer):
 
 # GAMEPLAY!
 
-while True:
-    print('\n_________________________________________\n\nWelcome to BlackJack! Get as close to 21 as you can without going over!\n Aces count as 1 or 11.')
+if __name__ == "__main__":
 
-    # Create & shuffle the deck, deal two cards to each player
-    deck = Deck()
-    deck.shuffle()
+    while True:
+        print('\n_________________________________________\n\nWelcome to BlackJack! Get as close to 21 as you can without going over!\n Aces count as 1 or 11.')
 
-    player_hand = Hand()
-    player_hand.add_card(deck.deal())
-    player_hand.add_card(deck.deal())
+        # Create & shuffle the deck, deal two cards to each player
+        deck = Deck()
+        deck.shuffle()
 
-    dealer_hand = Hand()
-    dealer_hand.add_card(deck.deal())
-    dealer_hand.add_card(deck.deal())
+        player_hand = Hand()
+        player_hand.add_card(deck.deal())
+        player_hand.add_card(deck.deal())
 
-    # Set up the Player's chips
-    player_chips = Chips()  # remember the default value is 100
+        dealer_hand = Hand()
+        dealer_hand.add_card(deck.deal())
+        dealer_hand.add_card(deck.deal())
 
-    # Prompt the Player for their bet:
-    take_bet(player_chips)
+        # Set up the Player's chips
+        player_chips = Chips()  # remember the default value is 100
 
-    # Show the cards:
-    show_some(player_hand,dealer_hand)
+        # Prompt the Player for their bet:
+        take_bet(player_chips)
 
-    while playing:  # recall this variable from our hit_or_stand function
-
-        # Prompt for Player to Hit or Stand
-        hit_or_stand(deck,player_hand)
+        # Show the cards:
         show_some(player_hand,dealer_hand)
 
-        if player_hand.value > 21:
-            player_busts(player_hand,dealer_hand,player_chips)
-            break
+        while playing:  # recall this variable from our hit_or_stand function
 
-    # If Player hasn't busted, play Dealer's hand
-    if player_hand.value <= 21:
+            # Prompt for Player to Hit or Stand
+            hit_or_stand(deck,player_hand)
+            show_some(player_hand,dealer_hand)
 
-        while dealer_hand.value < 17:
-            hit(deck,dealer_hand)
+            if player_hand.value > 21:
+                player_busts(player_hand,dealer_hand,player_chips)
+                break
 
-        # Show all cards
-        show_all(player_hand,dealer_hand)
+        # If Player hasn't busted, play Dealer's hand
+        if player_hand.value <= 21:
 
-        # Test different winning scenarios
-        if dealer_hand.value > 21:
-            dealer_busts(player_hand,dealer_hand,player_chips)
+            while dealer_hand.value < 17:
+                hit(deck,dealer_hand)
 
-        elif dealer_hand.value > player_hand.value:
-            dealer_wins(player_hand,dealer_hand,player_chips)
+            # Show all cards
+            show_all(player_hand,dealer_hand)
 
-        elif dealer_hand.value < player_hand.value:
-            player_wins(player_hand,dealer_hand,player_chips)
+            # Test different winning scenarios
+            if dealer_hand.value > 21:
+                dealer_busts(player_hand,dealer_hand,player_chips)
 
+            elif dealer_hand.value > player_hand.value:
+                dealer_wins(player_hand,dealer_hand,player_chips)
+
+            elif dealer_hand.value < player_hand.value:
+                player_wins(player_hand,dealer_hand,player_chips)
+
+            else:
+                push(player_hand,dealer_hand)
+
+        # Inform Player of their chips total
+        print("\nPlayer's winnings stand at",player_chips.total)
+
+        # Ask to play again
+        new_game = input("Would you like to play another hand? Enter 'y' or 'n' ")
+        if new_game[0].lower()=='y':
+            playing=True
+            continue
         else:
-            push(player_hand,dealer_hand)
-
-    # Inform Player of their chips total
-    print("\nPlayer's winnings stand at",player_chips.total)
-
-    # Ask to play again
-    new_game = input("Would you like to play another hand? Enter 'y' or 'n' ")
-    if new_game[0].lower()=='y':
-        playing=True
-        continue
-    else:
-        print("Thanks for playing!\n_________________________________________\n")
-        break
+            print("Thanks for playing!\n_________________________________________\n")
+            break
