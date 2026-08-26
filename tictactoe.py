@@ -19,54 +19,15 @@ class TicTacToe:
     def fix_spot(self, row, col, player):
         self.board[row][col] = player
 
+    def _lines(self):
+        """Yield all rows, columns, and diagonals on the board."""
+        yield from self.board
+        yield from zip(*self.board)
+        yield [self.board[index][index] for index in range(3)]
+        yield [self.board[index][2 - index] for index in range(3)]
+
     def is_player_win(self, player):
-        win = None
-
-        n = len(self.board)
-
-        # checking rows
-        for i in range(n):
-            win = True
-            for j in range(n):
-                if self.board[i][j] != player:
-                    win = False
-                    break
-            if win:
-                return win
-
-        # checking columns
-        for i in range(n):
-            win = True
-            for j in range(n):
-                if self.board[j][i] != player:
-                    win = False
-                    break
-            if win:
-                return win
-
-        # checking diagonals
-        win = True
-        for i in range(n):
-            if self.board[i][i] != player:
-                win = False
-                break
-        if win:
-            return win
-
-        win = True
-        for i in range(n):
-            if self.board[i][n - 1 - i] != player:
-                win = False
-                break
-        if win:
-            return win
-        return False
-
-        for row in self.board:
-            for item in row:
-                if item == '-':
-                    return False
-        return True
+        return any(all(item == player for item in line) for line in self._lines())
 
     def is_board_filled(self):
         for row in self.board:

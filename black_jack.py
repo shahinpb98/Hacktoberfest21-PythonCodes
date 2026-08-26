@@ -1,6 +1,7 @@
 # IMPORT STATEMENTS AND VARIABLE DECLARATIONS:
 
 import random
+from utils.prompts import prompt_choice, prompt_int, prompt_yes_no
 
 suits = ('Hearts', 'Diamonds', 'Spades', 'Clubs')
 ranks = ('Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Jack', 'Queen', 'King', 'Ace')
@@ -79,16 +80,10 @@ class Chips:
 
 def take_bet(chips):
 
-    while True:
-        try:
-            chips.bet = int(input('How many chips would you like to bet? '))
-        except ValueError:
-            print('Sorry, a bet must be an integer!')
-        else:
-            if chips.bet > chips.total:
-                print("Sorry, your bet can't exceed",chips.total)
-            else:
-                break
+    chips.bet = prompt_int(
+        'How many chips would you like to bet? ',
+        validate=lambda bet: 0 < bet <= chips.total,
+    )
 
 def hit(deck,hand):
     hand.add_card(deck.deal())
@@ -98,13 +93,15 @@ def hit_or_stand(deck,hand):
     global playing
 
     while True:
-        x = input("Would you like to Hit or Stand? Enter h or s: ")
+        x = prompt_choice(
+            "Would you like to Hit or Stand? Enter h or s: ", ("h", "s")
+        )
         print("\n")
 
-        if x[0].lower() == 'h':
+        if x == 'h':
             hit(deck,hand)  # hit() function defined above
 
-        elif x[0].lower() == 's':
+        elif x == 's':
             print("Player stands. Dealer is playing.")
             playing = False
 
@@ -212,8 +209,10 @@ while True:
     print("\nPlayer's winnings stand at",player_chips.total)
 
     # Ask to play again
-    new_game = input("Would you like to play another hand? Enter 'y' or 'n' ")
-    if new_game[0].lower()=='y':
+    new_game = prompt_yes_no(
+        "Would you like to play another hand? Enter 'y' or 'n' "
+    )
+    if new_game:
         playing=True
         continue
     else:
