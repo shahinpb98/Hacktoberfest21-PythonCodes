@@ -3,7 +3,7 @@
 import datetime     # for timestamp
 import hashlib      # calculating hash
 import json         # store amount 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 import requests
 from uuid import uuid4
 from urllib.parse import urlparse
@@ -16,8 +16,8 @@ class Blockchain:
     def __init__(self):
         self.blocks = []
         self.transactions = []
-        self.create_block( proof = 1, prev_hash = '0')
         self.nodes = set()
+        self.create_block( proof = 1, prev_hash = '0')
 
     def create_block(self, proof, prev_hash):
 
@@ -82,6 +82,8 @@ class Blockchain:
         return: True if valid, False if not
         """
 
+        if not blocks:
+            return True
         prev_block = blocks[0]
         block_index = 1
         while block_index < len(blocks):
@@ -112,7 +114,7 @@ class Blockchain:
         self.transactions.append({'originator': originator,
                                   'beneficiary': beneficiary,
                                   'amount': amount})
-        previous_block = self.get_previous_block()
+        previous_block = self.get_prev_block()
 
         # return the index of the current block (+1 for genesis block)
         return previous_block['index'] + 1
@@ -120,6 +122,8 @@ class Blockchain:
     
     def add_node(self, address):
         parsed_url = urlparse(address)
+        if not parsed_url.netloc:
+            raise ValueError(f"Invalid node address: {address}")
         self.nodes.add(parsed_url.netloc)
 
     def replace_chain(self):
@@ -131,22 +135,30 @@ class Blockchain:
 
         network = self.nodes
         longest_chain = None
-        max_length = len(self.chain)
+        max_length = len(self.blocks)
         
         for node in network:
-            response = requests.get(f'http://{node}/get_chain')
+            try:
+                response = requests.get(f'http://{node}/get_chain', timeout=5)
+            except requests.RequestException as error:
+                print(f"Warning: could not reach node {node}: {error}")
+                continue
             # checking for chain validity
             if response.status_code == 200:     
-                
-                length = response.json()['length']
-                chain = response.json()['chain']
+                try:
+                    peer_data = response.json()
+                    length = peer_data['length']
+                    chain = peer_data['chain']
+                except (ValueError, KeyError) as error:
+                    print(f"Warning: malformed response from node {node}: {error}")
+                    continue
 
                 if length > max_length and self.is_chain_valid(chain):
                     max_length = length
                     longest_chain = chain
 
         if longest_chain:
-            self.chain = longest_chain
+            self.blocks = longest_chain
             return True
         return False
  
@@ -208,15 +220,20 @@ def is_valid():
 # Connects new nodes
 @app.route('/connect_node', methods = ['POST'])
 def connect_node():
-    json = requests.get_json()
-    nodes = json.get('nodes')
+    node_data = request.get_json(silent=True)
+    if not isinstance(node_data, dict):
+        return 'Request body must be valid JSON with a nodes list.', 400
+    nodes = node_data.get('nodes')
     
     # return none if node feild is null
-    if nodes is None:
-        return 'No node', 400
-    
+    if not isinstance(nodes, list):
+        return 'Request body must include a nodes list.', 400
+
     for node in nodes:
-        blockchain.add_node(node)
+        try:
+            blockchain.add_node(node)
+        except (TypeError, ValueError) as error:
+            return str(error), 400
 
     # give the response for all the connected nodes and display the nodes
     response = {'message' : 'All the nodes are now connected.',
@@ -233,10 +250,10 @@ def replace_chain():
     is_chain_replaced = blockchain.replace_chain()
     if is_chain_replaced:
         response = {'message': 'The nodes are different so the chain is replaced by the longest chain.',
-                    'new_chain' : blockchain.chain}
+                    'new_chain' : blockchain.blocks}
     else:
         response = {'message': 'The current chain is the largest one',
-                    'new_chain' : blockchain.chain}
+                    'new_chain' : blockchain.blocks}
     return jsonify(response), 200
  
 # Running the app

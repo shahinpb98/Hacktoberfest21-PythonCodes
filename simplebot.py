@@ -36,7 +36,7 @@ def main():
 
 
              if match:
-                 print("Bot:", response["answer"][random.randint(0,2)])
+                 print("Bot:", random.choice(response["answer"]))
                  got_answer = True
                  break
 
@@ -45,10 +45,9 @@ def main():
 
              restart = input("Do you wish to ask new question  :")
              if restart == "yes":
-                 main()
-
-             else :
-                 print("Bye Byee , Have a nice day!!")  
+                 continue
+             print("Bye Byee , Have a nice day!!")
+             break
 
   #Run Main
 main()

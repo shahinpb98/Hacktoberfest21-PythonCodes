@@ -1,8 +1,12 @@
+import sys
+
+
 def empty_coord(giv):
     for q in range(0, 9, 1):
         for lo in range(0, 9, 1):
             if giv[q][lo] == 0:
                 return q,lo
+    return None
 def rule(giv, row, coloumn, inputt):
     wx, wy, wz = 0, 0, 0
     for compare in range(0, 9, 1):
@@ -41,7 +45,17 @@ def board(giv):
 def input_values(giv):
     for qq1 in range(0,9,1):
         for qq2 in range(0,9,1):
-            giv[qq1][qq2]=input("enter the value")
+            while True:
+                try:
+                    value = int(input(
+                        f"Enter the value for row {qq1 + 1}, column {qq2 + 1}: "))
+                except ValueError:
+                    print("Please enter an integer from 0 to 9.")
+                    continue
+                if 0 <= value <= 9:
+                    giv[qq1][qq2] = value
+                    break
+                print("Please enter an integer from 0 to 9.")
 
 
 giv = [[7, 8, 0, 4, 0, 0, 1, 2, 0],
@@ -59,7 +73,9 @@ giv = [[7, 8, 0, 4, 0, 0, 1, 2, 0],
 
 board(giv)
 
-back_tracking(giv)
+if not back_tracking(giv):
+    print("No solution exists for this board.", file=sys.stderr)
+    sys.exit(1)
 
 print(" ")
 print("the solved is")

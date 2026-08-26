@@ -9,6 +9,7 @@ Rating). We try to best fit a line through dataset and estimate the parameters.
 """
 import numpy as np
 import requests
+import sys
 
 
 def collect_dataset():
@@ -16,16 +17,23 @@ def collect_dataset():
     The dataset contains ADR vs Rating of a Player
     :return : dataset obtained from the link, as matrix
     """
-    response = requests.get(
-        "https://raw.githubusercontent.com/yashLadha/"
-        + "The_Math_of_Intelligence/master/Week1/ADRvs"
-        + "Rating.csv"
-    )
+    try:
+        response = requests.get(
+            "https://raw.githubusercontent.com/yashLadha/"
+            + "The_Math_of_Intelligence/master/Week1/ADRvs"
+            + "Rating.csv",
+            timeout=10
+        )
+        response.raise_for_status()
+    except requests.RequestException as error:
+        raise RuntimeError(f"Could not fetch the dataset: {error}") from error
     lines = response.text.splitlines()
     data = []
     for item in lines:
         item = item.split(",")
         data.append(item)
+    if len(data) <= 1:
+        raise RuntimeError("The dataset contains no data rows.")
     data.pop(0)  # This is for removing the labels from the list
     dataset = np.matrix(data)
     return dataset
@@ -89,7 +97,11 @@ def run_linear_regression(data_x, data_y):
 
 def main():
     """Driver function"""
-    data = collect_dataset()
+    try:
+        data = collect_dataset()
+    except RuntimeError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        sys.exit(1)
 
     len_data = data.shape[0]
     data_x = np.c_[np.ones(len_data), data[:, :-1]].astype(float)

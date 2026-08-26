@@ -1,9 +1,18 @@
 import hashlib
+import sys
 
 charsDict = {i: chr(i+65) for i in range(0, 26)}
 
 
+def validate_text(text):
+    for character in text:
+        if not (character.isascii() and
+                (character.isalpha() or character.isdigit())):
+            raise ValueError(f"Unsupported character: {character!r}")
+
+
 def encrypt(plainText, K):
+    validate_text(plainText)
     cipherText = ''
     for i in plainText:
         if i.isnumeric():
@@ -19,6 +28,7 @@ def encrypt(plainText, K):
 
 
 def decrypt(cipherText, K):
+    validate_text(cipherText)
     plainText = ''
     for i in cipherText:
         if i.isnumeric():
@@ -36,7 +46,10 @@ def decrypt(cipherText, K):
 def verify(M, K):
     recv = decrypt(M, K)
 
-    msgR, shaRecv = recv.split("xx")
+    parts = recv.split("xx")
+    if len(parts) != 2:
+        raise ValueError("The message must not contain the 'xx' separator.")
+    msgR, shaRecv = parts
     shaC = hashlib.sha256(msgR.encode()).hexdigest()
 
     print("\nSHA256 Calculated :", shaC)
@@ -48,7 +61,17 @@ def verify(M, K):
 
 
 msg = input("Enter Message :: ").replace(" ", "")
-key = int(input("Enter The Key :: "))
-sha = hashlib.sha256(msg.encode()).hexdigest()
-send = encrypt(msg + "xx" + sha, key)
-verify(send, key)
+while True:
+    try:
+        key = int(input("Enter The Key :: "))
+        break
+    except ValueError:
+        print("Please enter a valid integer key.")
+
+try:
+    sha = hashlib.sha256(msg.encode()).hexdigest()
+    send = encrypt(msg + "xx" + sha, key)
+    verify(send, key)
+except ValueError as error:
+    print(f"Error: {error}", file=sys.stderr)
+    sys.exit(1)

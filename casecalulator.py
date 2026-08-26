@@ -7,6 +7,14 @@
 
 # ----------------------------------
 
+def read_float(prompt):
+    while True:
+        try:
+            return float(input(prompt))
+        except ValueError:
+            print("Please enter a valid number.")
+
+
 # This function adds two numbers
 def add(x, y):
     return x + y
@@ -36,8 +44,8 @@ while True:
 
     # check if choice is one of the four options
     if choice in ('1', '2', '3', '4'):
-        num1 = float(input("Enter first number: "))
-        num2 = float(input("Enter second number: "))
+        num1 = read_float("Enter first number: ")
+        num2 = read_float("Enter second number: ")
 
         if choice == '1':
             print(num1, "+", num2, "=", add(num1, num2))
@@ -51,7 +59,7 @@ while True:
         elif choice == '4':
             try:
                 print(num1, "/", num2, "=", divide(num1, num2))
-            expect ZeroError:
+            except ZeroDivisionError:
                 print("enter a valid inputs, division by zero is invalid")
         
         # check if user wants another calculation
@@ -68,9 +76,9 @@ while True:
 
 operator = input("Enter the operation: add, subtract, divide, multiply").lower()
 
-num1 = int(input("Enter first number: "))
+num1 = read_float("Enter first number: ")
 
-num2 = int(input("Enter second number: "))
+num2 = read_float("Enter second number: ")
 
 if operator == 'add':
     output = num1 + num2
@@ -81,9 +89,14 @@ elif operator == 'subtract':
     print(output)
 
 elif operator == 'divide':
-    output = num1/num2
-    print(output)
+    try:
+        output = num1/num2
+        print(output)
+    except ZeroDivisionError:
+        print("enter a valid inputs, division by zero is invalid")
     
 elif operator == 'multiply':
     output = num1 * num2
     print(output)
+else:
+    print("Unknown operator.")
