@@ -1,15 +1,26 @@
 import random
+
+
+def ask_level():
+    while True:
+        try:
+            level = int(input('\nEnter dififculty level ( 1  |  2  |  3) : '))
+        except ValueError:
+            print('Please enter 1, 2 or 3.')
+            continue
+        if level == 1:
+            return 9
+        if level == 2:
+            return 7
+        if level == 3:
+            return 5
+        print('Please enter 1, 2 or 3.')
+
+
 name = input('Enter your name: ')
 print("welcome",name,"let's play hangman!!!\n")
-level = int(input('\nEnter dififculty level ( 1  |  2  |  3) : '))
+lives = ask_level()
 print(' ')
-
-if level==1:
-    lives = 9
-elif level ==2:
-    lives = 7
-elif level == 3:
-    lives = 5
     
 def run():
     L=['cushion','refrigerator','tennis','badminton','speaker','country','curtain','animal','movie','penguin','hamster','omnivore','alien','bullet','field','travel','huge','destroy','pastry']
@@ -26,7 +37,7 @@ def run():
     print(list_word_1)
 
     def play():
-     
+        global lives
         count = 0
         guess = input('Enter a letter: ')        
 
@@ -36,7 +47,6 @@ def run():
                 count+=1
 
         if count==0:
-            global lives
             lives = lives-1
 
         print(lives,'lives remaining')
@@ -48,17 +58,8 @@ def run():
             if ask == 'no':
                 quit()
             elif ask=='yes':
-
-                level = int(input('\nEnter dififculty level ( 1  |  2  |  3) : \n'))
-
+                lives = ask_level()
                 print(' ')
-                if level==1:
-                    lives = 9
-                elif level ==2:
-                    lives = 7
-                elif level == 3:
-                    lives = 5
-                
                 run()
                 
         
@@ -69,17 +70,8 @@ def run():
             if ask == 'no':
                 quit()
             elif ask=='yes':
-
-                level = int(input('\nEnter dififculty level ( 1  |  2  |  3) : \n'))
+                lives = ask_level()
                 print(' ')
-
-                if level==1:
-                    lives = 9
-                elif level ==2:
-                    lives = 7
-                elif level == 3:
-                    lives = 5
-                
                 run()
                 
                 

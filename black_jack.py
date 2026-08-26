@@ -85,7 +85,9 @@ def take_bet(chips):
         except ValueError:
             print('Sorry, a bet must be an integer!')
         else:
-            if chips.bet > chips.total:
+            if chips.bet <= 0:
+                print('Sorry, your bet must be greater than zero.')
+            elif chips.bet > chips.total:
                 print("Sorry, your bet can't exceed",chips.total)
             else:
                 break
@@ -101,6 +103,9 @@ def hit_or_stand(deck,hand):
         x = input("Would you like to Hit or Stand? Enter h or s: ")
         print("\n")
 
+        if not x:
+            print("Sorry, please try again.")
+            continue
         if x[0].lower() == 'h':
             hit(deck,hand)  # hit() function defined above
 
@@ -212,10 +217,16 @@ while True:
     print("\nPlayer's winnings stand at",player_chips.total)
 
     # Ask to play again
-    new_game = input("Would you like to play another hand? Enter 'y' or 'n' ")
-    if new_game[0].lower()=='y':
-        playing=True
+    while True:
+        new_game = input("Would you like to play another hand? Enter 'y' or 'n' ")
+        if new_game and new_game[0].lower() == 'y':
+            playing=True
+            break
+        if new_game and new_game[0].lower() == 'n':
+            print("Thanks for playing!\n_________________________________________\n")
+            playing=False
+            break
+        print("Sorry, please enter y or n.")
+    if playing:
         continue
-    else:
-        print("Thanks for playing!\n_________________________________________\n")
-        break
+    break

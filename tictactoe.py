@@ -62,12 +62,6 @@ class TicTacToe:
             return win
         return False
 
-        for row in self.board:
-            for item in row:
-                if item == '-':
-                    return False
-        return True
-
     def is_board_filled(self):
         for row in self.board:
             for item in row:
@@ -94,8 +88,24 @@ class TicTacToe:
             self.show_board()
 
             # taking user input
-            row, col = list(
-                map(int, input("Enter row and column numbers to fix spot: ").split()))
+            while True:
+                values = input(
+                    "Enter row and column numbers to fix spot: ").split()
+                if len(values) != 2:
+                    print("Please enter exactly two numbers from 1 to 3.")
+                    continue
+                try:
+                    row, col = map(int, values)
+                except ValueError:
+                    print("Please enter exactly two numbers from 1 to 3.")
+                    continue
+                if not (1 <= row <= 3 and 1 <= col <= 3):
+                    print("Row and column must be numbers from 1 to 3.")
+                    continue
+                if self.board[row - 1][col - 1] != '-':
+                    print("That spot is already occupied. Choose another spot.")
+                    continue
+                break
             print()
 
             # fixing the spot
