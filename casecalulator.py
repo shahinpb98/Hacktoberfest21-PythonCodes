@@ -1,28 +1,16 @@
-# Simple Calculator Python
-# Enter Choice
-# 1.Add 2.Subtract 3. Multiply 4.Divide ('1', '2', '3', '4')
-# Enter Two Values
-# Get Answer
-# Next Calculation : (yes/no)
+"""Run a simple interactive calculator."""
 
-# ----------------------------------
+from utils.arithmetic import format_operation
+from utils.prompts import prompt_choice, prompt_float, prompt_yes_no
 
-# This function adds two numbers
-def add(x, y):
-    return x + y
 
-# This function subtracts two numbers
-def subtract(x, y):
-    return x - y
-
-# This function multiplies two numbers
-def multiply(x, y):
-    return x * y
-
-# This function divides two numbers
-def divide(x, y):
-    return x / y
-
+CHOICE_TO_OPERATION = {
+    "1": "add",
+    "2": "subtract",
+    "3": "multiply",
+    "4": "divide",
+}
+CHOICES = tuple(CHOICE_TO_OPERATION)
 
 print("Select operation.")
 print("1.Add")
@@ -31,59 +19,14 @@ print("3.Multiply")
 print("4.Divide")
 
 while True:
-    # take input from the user
-    choice = input("Enter choice(1/2/3/4): ")
+    choice = prompt_choice("Enter choice(1/2/3/4): ", CHOICES)
+    num1 = prompt_float("Enter first number: ")
+    num2 = prompt_float("Enter second number: ")
+    operation = CHOICE_TO_OPERATION[choice]
+    try:
+        print(format_operation(operation, num1, num2))
+    except ZeroDivisionError:
+        print("enter a valid inputs, division by zero is invalid")
 
-    # check if choice is one of the four options
-    if choice in ('1', '2', '3', '4'):
-        num1 = float(input("Enter first number: "))
-        num2 = float(input("Enter second number: "))
-
-        if choice == '1':
-            print(num1, "+", num2, "=", add(num1, num2))
-
-        elif choice == '2':
-            print(num1, "-", num2, "=", subtract(num1, num2))
-
-        elif choice == '3':
-            print(num1, "*", num2, "=", multiply(num1, num2))
-
-        elif choice == '4':
-            try:
-                print(num1, "/", num2, "=", divide(num1, num2))
-            expect ZeroError:
-                print("enter a valid inputs, division by zero is invalid")
-        
-        # check if user wants another calculation
-        # break the while loop if answer is no
-        next_calculation = input("Let's do next calculation? (y/n): ")
-        if next_calculation == "no":
-          break
-    
-    else:
-        print("Invalid Input")
-
-# ----------------------------------
-
-
-operator = input("Enter the operation: add, subtract, divide, multiply").lower()
-
-num1 = int(input("Enter first number: "))
-
-num2 = int(input("Enter second number: "))
-
-if operator == 'add':
-    output = num1 + num2
-    print(output)
-
-elif operator == 'subtract':
-    output = num1 - num2
-    print(output)
-
-elif operator == 'divide':
-    output = num1/num2
-    print(output)
-    
-elif operator == 'multiply':
-    output = num1 * num2
-    print(output)
+    if not prompt_yes_no("Let's do next calculation? (y/n): "):
+        break

@@ -1,4 +1,5 @@
-import random
+from utils.prompts import prompt_letter
+from utils.wordgames import is_solved, mask_word, random_word
 # library that we use in order to choose
 # on random words from a list of words
  
@@ -13,7 +14,7 @@ words = ['avengers', 'spiderman', 'batman', 'superman',
  
 # Function will choose one random
 # word from this list of words
-word = random.choice(words)
+word = random_word(words)
  
  
 print("Guess the characters")
@@ -26,27 +27,11 @@ turns = 12
  
 while turns > 0:
      
-    # counts the number of times a user fails
-    failed = 0
-     
-    # all characters from the input
-    # word taking one at a time.
-    for char in word:
-         
-        # comparing that character with
-        # the character in guesses
-        if char in guesses:
-            print(char)
-             
-        else:
-            print("_")
-             
-            # for every failure 1 will be
-            # incremented in failure
-            failed += 1
-             
- 
-    if failed == 0:
+    mask = mask_word(word, guesses)
+    for char in mask:
+        print(char)
+
+    if is_solved(word, guesses):
         # user will win the game if failure is 0
         # and 'You Win' will be given as output
         print("You Win")
@@ -57,7 +42,7 @@ while turns > 0:
      
     # if user has input the wrong alphabet then
     # it will ask user to enter another alphabet
-    guess = input("guess a character:")
+    guess = prompt_letter("guess a character:")
      
     # every input character will be stored in guesses
     guesses += guess

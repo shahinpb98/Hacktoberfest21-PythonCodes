@@ -1,12 +1,11 @@
 # Import libraries
  
 import datetime     # for timestamp
-import hashlib      # calculating hash
-import json         # store amount 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 import requests
 from uuid import uuid4
 from urllib.parse import urlparse
+from utils.hashing import proof_hash, sha256_json_hex
  
 # Building a Blockchain
  
@@ -53,7 +52,7 @@ class Blockchain:
 
         while check_proof is False:
 
-            hash_operation = hashlib.sha256((str(curr_proof) + str(prev_proof) + str(prev_hash)).encode()).hexdigest()
+            hash_operation = proof_hash(curr_proof, prev_proof, prev_hash)
 
             if hash_operation[:4] == '0000':    # Run iterations till we find a string with leading 4 zeroes 
                 check_proof = True
@@ -69,10 +68,7 @@ class Blockchain:
         return : SHA-256 hash in hexadecimal
         """
 
-        # Dictionary should be ordered to have consistent hashes
-        encoded_block = json.dumps(block, sort_keys = True).encode()
-        hash_ret = hashlib.sha256(encoded_block).hexdigest()
-        return hash_ret
+        return sha256_json_hex(block)
     
     def is_chain_valid(self, blocks):
 
@@ -93,7 +89,7 @@ class Blockchain:
             proof = block['proof']
             prev_hash = block['prev_hash']
 
-            hash_operation = hashlib.sha256((str(proof) + str(prev_proof) + str(prev_hash)).encode()).hexdigest()
+            hash_operation = proof_hash(proof, prev_proof, prev_hash)
 
             if hash_operation[:4] != '0000':    # Check that the Proof of Work is correct
                 return False
@@ -112,7 +108,7 @@ class Blockchain:
         self.transactions.append({'originator': originator,
                                   'beneficiary': beneficiary,
                                   'amount': amount})
-        previous_block = self.get_previous_block()
+        previous_block = self.get_prev_block()
 
         # return the index of the current block (+1 for genesis block)
         return previous_block['index'] + 1
@@ -131,7 +127,7 @@ class Blockchain:
 
         network = self.nodes
         longest_chain = None
-        max_length = len(self.chain)
+        max_length = len(self.blocks)
         
         for node in network:
             response = requests.get(f'http://{node}/get_chain')
@@ -139,14 +135,14 @@ class Blockchain:
             if response.status_code == 200:     
                 
                 length = response.json()['length']
-                chain = response.json()['chain']
+                chain = response.json()['blocks']
 
                 if length > max_length and self.is_chain_valid(chain):
                     max_length = length
                     longest_chain = chain
 
         if longest_chain:
-            self.chain = longest_chain
+            self.blocks = longest_chain
             return True
         return False
  
@@ -208,8 +204,8 @@ def is_valid():
 # Connects new nodes
 @app.route('/connect_node', methods = ['POST'])
 def connect_node():
-    json = requests.get_json()
-    nodes = json.get('nodes')
+    data = request.get_json()
+    nodes = data.get('nodes') if data else None
     
     # return none if node feild is null
     if nodes is None:
@@ -233,10 +229,10 @@ def replace_chain():
     is_chain_replaced = blockchain.replace_chain()
     if is_chain_replaced:
         response = {'message': 'The nodes are different so the chain is replaced by the longest chain.',
-                    'new_chain' : blockchain.chain}
+                    'new_chain' : blockchain.blocks}
     else:
         response = {'message': 'The current chain is the largest one',
-                    'new_chain' : blockchain.chain}
+                    'new_chain' : blockchain.blocks}
     return jsonify(response), 200
  
 # Running the app

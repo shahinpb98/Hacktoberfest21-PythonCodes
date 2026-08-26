@@ -1,93 +1,90 @@
-import random
-name = input('Enter your name: ')
-print("welcome",name,"let's play hangman!!!\n")
-level = int(input('\nEnter dififculty level ( 1  |  2  |  3) : '))
-print(' ')
+"""Play a simple hangman game."""
 
-if level==1:
-    lives = 9
-elif level ==2:
-    lives = 7
-elif level == 3:
-    lives = 5
-    
-def run():
-    L=['cushion','refrigerator','tennis','badminton','speaker','country','curtain','animal','movie','penguin','hamster','omnivore','alien','bullet','field','travel','huge','destroy','pastry']
-    word = L[random.randint(0,len(L)-1)]
-
-    list_word_1 = list(word)
-    list_word_2 = list(word)
+from utils.prompts import prompt_int, prompt_letter, prompt_yes_no
+from utils.wordgames import is_solved, mask_word, random_word
 
 
-    for i in range(len(list_word_1)):
-        list_word_1[i] = ' '
+LIVES_BY_LEVEL = {1: 9, 2: 7, 3: 5}
+WORDS = [
+    "cushion",
+    "refrigerator",
+    "tennis",
+    "badminton",
+    "speaker",
+    "country",
+    "curtain",
+    "animal",
+    "movie",
+    "penguin",
+    "hamster",
+    "omnivore",
+    "alien",
+    "bullet",
+    "field",
+    "travel",
+    "huge",
+    "destroy",
+    "pastry",
+]
 
-    print(lives,'lives remaining ')
-    print(list_word_1)
 
-    def play():
-     
-        count = 0
-        guess = input('Enter a letter: ')        
+def lives_for_level(level: int) -> int:
+    """Return the number of lives associated with a difficulty level."""
+    return LIVES_BY_LEVEL[level]
 
-        for i in range(len(list(word))):
-            if list_word_2[i]==guess:
-                list_word_1[i]=guess
-                count+=1
 
-        if count==0:
-            global lives
-            lives = lives-1
+def choose_level() -> int:
+    """Prompt for a supported difficulty level."""
+    return prompt_int(
+        "\nEnter dififculty level ( 1  |  2  |  3) : ",
+        validate=lambda value: value in LIVES_BY_LEVEL,
+    )
 
-        print(lives,'lives remaining')
 
-        if list_word_1==list_word_2:
-            print('\ncongratulations you won !')
-            print(list_word_2)
-            ask = input('Do you want to play again ?')
-            if ask == 'no':
-                quit()
-            elif ask=='yes':
+def finish_round(word: str, won: bool) -> bool:
+    """Print the round result and ask whether to play again."""
+    if won:
+        print("\ncongratulations you won !")
+        print(list(word))
+    else:
+        print("\nyou lost better luck next time !")
+        print("the correct word is", word)
+    return prompt_yes_no("Do you want to play again ?")
 
-                level = int(input('\nEnter dififculty level ( 1  |  2  |  3) : \n'))
 
-                print(' ')
-                if level==1:
-                    lives = 9
-                elif level ==2:
-                    lives = 7
-                elif level == 3:
-                    lives = 5
-                
-                run()
-                
-        
-        elif lives==0:
-            print('\nyou lost better luck next time !')
-            print('the correct word is',word)
-            ask = input('Do you want to play again ?')
-            if ask == 'no':
-                quit()
-            elif ask=='yes':
+def play_round(level: int) -> bool:
+    """Play one round and return whether the player wants another."""
+    word = random_word(WORDS)
+    guessed = set()
+    lives = lives_for_level(level)
 
-                level = int(input('\nEnter dififculty level ( 1  |  2  |  3) : \n'))
-                print(' ')
+    print(lives, "lives remaining ")
+    print(list(mask_word(word, guessed, placeholder=" ")))
 
-                if level==1:
-                    lives = 9
-                elif level ==2:
-                    lives = 7
-                elif level == 3:
-                    lives = 5
-                
-                run()
-                
-                
+    while lives:
+        guess = prompt_letter("Enter a letter: ")
+        if guess not in word:
+            lives -= 1
 
-        print(list_word_1)
+        guessed.add(guess)
+        print(lives, "lives remaining")
+        print(list(mask_word(word, guessed, placeholder=" ")))
 
-        play()
+        if is_solved(word, guessed):
+            return finish_round(word, True)
+        if lives == 0:
+            return finish_round(word, False)
 
-    play()
+    return False
 
-run()
+
+name = input("Enter your name: ")
+print("welcome", name, "let's play hangman!!!\n")
+level = choose_level()
+print(" ")
+
+while True:
+    if not play_round(level):
+        break
+    level = choose_level()
+    print(" ")
