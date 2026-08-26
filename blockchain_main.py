@@ -3,8 +3,13 @@
 import datetime     # for timestamp
 import hashlib      # calculating hash
 import json         # store amount 
-from flask import Flask, jsonify
+import hmac
+import ipaddress
+import os
 import requests
+import socket
+from functools import wraps
+from flask import Flask, jsonify, request
 from uuid import uuid4
 from urllib.parse import urlparse
  
@@ -112,14 +117,36 @@ class Blockchain:
         self.transactions.append({'originator': originator,
                                   'beneficiary': beneficiary,
                                   'amount': amount})
-        previous_block = self.get_previous_block()
+        previous_block = self.get_prev_block()
 
         # return the index of the current block (+1 for genesis block)
         return previous_block['index'] + 1
 
     
     def add_node(self, address):
-        parsed_url = urlparse(address)
+        try:
+            parsed_url = urlparse(address)
+            hostname = parsed_url.hostname
+        except (AttributeError, TypeError, ValueError) as error:
+            raise ValueError('Node address must be a valid URL.') from error
+
+        if parsed_url.scheme.lower() not in {'http', 'https'} or not hostname:
+            raise ValueError('Node address must use http or https and include a hostname.')
+
+        try:
+            resolved_addresses = socket.getaddrinfo(
+                hostname, parsed_url.port, type=socket.SOCK_STREAM
+            )
+        except (socket.gaierror, ValueError) as error:
+            raise ValueError('Node address hostname could not be resolved.') from error
+
+        for resolved_address in resolved_addresses:
+            ip_address = ipaddress.ip_address(resolved_address[4][0])
+            if (ip_address.is_loopback or ip_address.is_private or
+                    ip_address.is_link_local or ip_address.is_reserved or
+                    ip_address.is_multicast):
+                raise ValueError('Node address resolves to a restricted IP address.')
+
         self.nodes.add(parsed_url.netloc)
 
     def replace_chain(self):
@@ -131,10 +158,13 @@ class Blockchain:
 
         network = self.nodes
         longest_chain = None
-        max_length = len(self.chain)
+        max_length = len(self.blocks)
         
         for node in network:
-            response = requests.get(f'http://{node}/get_chain')
+            try:
+                response = requests.get(f'http://{node}/get_chain', timeout=5)
+            except requests.RequestException:
+                continue
             # checking for chain validity
             if response.status_code == 200:     
                 
@@ -146,13 +176,31 @@ class Blockchain:
                     longest_chain = chain
 
         if longest_chain:
-            self.chain = longest_chain
+            self.blocks = longest_chain
             return True
         return False
  
 
 # Flask for Web App
 app = Flask(__name__)
+API_TOKEN = os.environ.get('BLOCKCHAIN_API_TOKEN')
+
+
+def require_api_token(route):
+    @wraps(route)
+    def authenticated_route(*args, **kwargs):
+        if API_TOKEN is None:
+            return jsonify({
+                'message': 'The node is not configured with BLOCKCHAIN_API_TOKEN.'
+            }), 503
+
+        provided_token = request.headers.get('X-API-Token')
+        if (provided_token is None or
+                not hmac.compare_digest(provided_token, API_TOKEN)):
+            return jsonify({'message': 'Invalid or missing API token.'}), 401
+        return route(*args, **kwargs)
+
+    return authenticated_route
 
 # Creating an address for the node on the port 5000
 # uuid4() creates a random universally unique identifier 
@@ -164,6 +212,7 @@ blockchain = Blockchain()
  
 # Mining a new block
 @app.route('/mine_block', methods = ['GET'])
+@require_api_token
 def mine_block():
     """
     we need previous block and its proof
@@ -207,16 +256,29 @@ def is_valid():
 
 # Connects new nodes
 @app.route('/connect_node', methods = ['POST'])
+@require_api_token
 def connect_node():
-    json = requests.get_json()
-    nodes = json.get('nodes')
+    payload = request.get_json(silent=True) or {}
+    nodes = payload.get('nodes')
     
     # return none if node feild is null
-    if nodes is None:
+    if not nodes or not isinstance(nodes, list):
         return 'No node', 400
     
+    rejected_nodes = []
     for node in nodes:
-        blockchain.add_node(node)
+        try:
+            blockchain.add_node(node)
+        except ValueError:
+            rejected_nodes.append(node)
+
+    if rejected_nodes:
+        response = {
+            'message': 'Valid nodes were connected; rejected nodes were not.',
+            'rejected_nodes': rejected_nodes,
+            'total_nodes': list(blockchain.nodes)
+        }
+        return jsonify(response), 400
 
     # give the response for all the connected nodes and display the nodes
     response = {'message' : 'All the nodes are now connected.',
@@ -227,17 +289,21 @@ def connect_node():
 
 # Replacing the chain by the longest chain
 @app.route('/replace_chain', methods = ['GET'])
+@require_api_token
 def replace_chain():
 
     # If any chain is larger then we will replace the chain by the longest chain or else display the same chain
     is_chain_replaced = blockchain.replace_chain()
     if is_chain_replaced:
         response = {'message': 'The nodes are different so the chain is replaced by the longest chain.',
-                    'new_chain' : blockchain.chain}
+                    'new_chain' : blockchain.blocks}
     else:
         response = {'message': 'The current chain is the largest one',
-                    'new_chain' : blockchain.chain}
+                    'new_chain' : blockchain.blocks}
     return jsonify(response), 200
  
 # Running the app
-app.run(host = '0.0.0.0', port = 5000)
+if __name__ == '__main__':
+    host = os.environ.get('BLOCKCHAIN_HOST', '127.0.0.1')
+    port = int(os.environ.get('BLOCKCHAIN_PORT', 5000))
+    app.run(host=host, port=port, debug=False)
